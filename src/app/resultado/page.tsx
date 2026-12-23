@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Pour } from "@/components/Pour";
 import { coffeesLabel, formatPesos, isCoffeeCount } from "@/lib/coffee";
-import { accessToken, findOutcome } from "@/lib/mercadopago";
+import { accessToken, findOutcome, ORDER_COOKIE } from "@/lib/mercadopago";
 
 export const metadata: Metadata = {
   title: "Resultado del pago | Invitame un café",
@@ -30,7 +31,9 @@ async function readResult(search: Search): Promise<View> {
     };
   }
 
-  const outcome = await findOutcome(text(params.payment_id), text(params.external_reference), token);
+  // The cookie is missing when the Mercado Pago app opens another browser.
+  const orderId = (await cookies()).get(ORDER_COOKIE)?.value || text(params.order_id);
+  const outcome = await findOutcome(orderId, token);
   switch (outcome.status) {
     case "approved":
       return {

@@ -5,6 +5,7 @@ import {
   coffeesLabel,
   formatPesos,
   MAX_COFFEES,
+  MAX_EMAIL,
   MAX_MESSAGE,
   MAX_NAME,
   totalFor,
@@ -37,7 +38,7 @@ export function InviteForm({ demo }: { demo: boolean }) {
       const response = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ coffees, name: form.get("name"), message: form.get("message") }),
+        body: JSON.stringify({ ...Object.fromEntries(form), coffees }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -73,6 +74,19 @@ export function InviteForm({ demo }: { demo: boolean }) {
           />
         </label>
 
+        {!demo && (
+          <label className="mt-4 block text-sm font-medium">
+            Tu mail, para el pago
+            <input
+              name="email"
+              type="email"
+              required
+              maxLength={MAX_EMAIL}
+              autoComplete="email"
+              className={FIELD}
+            />
+          </label>
+        )}
         <label className="mt-4 block text-sm font-medium">
           Tu nombre (opcional)
           <input name="name" maxLength={MAX_NAME} autoComplete="name" className={FIELD} />
